@@ -1,0 +1,21 @@
+Computer Science - Data Structures and Algorithms (Syllabus)
+
+Unit 1: Linear Data Structures
+- Arrays: index, contiguous memory, random access, insertion, deletion, two-dimensional array
+- Linked lists: node, pointer, head, singly linked list, doubly linked list, circular linked list
+- Stacks: push, pop, LIFO, overflow, underflow, expression evaluation, recursion
+- Queues: enqueue, dequeue, FIFO, front, rear, circular queue, priority queue
+
+Unit 2: Non-Linear Data Structures
+- Binary trees: root, leaf, height, inorder, preorder, postorder traversal
+- Binary search trees: search, insertion, deletion, skewed tree, balanced tree
+- Graphs: vertex, edge, adjacency matrix, adjacency list, breadth-first search, depth-first search
+
+Unit 3: Searching and Sorting
+- Searching: linear search, binary search, sorted array, comparisons
+- Simple sorting: bubble sort, selection sort, insertion sort, swaps, passes
+- Efficient sorting: merge sort, quick sort, pivot, partition, divide and conquer
+
+Unit 4: Algorithm Analysis and Hashing
+- Time complexity: Big O notation, best case, worst case, average case, space complexity
+- Hashing: hash function, hash table, collision, chaining, open addressing, load factor

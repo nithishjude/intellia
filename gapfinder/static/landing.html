@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="arrow" data-motion="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<title>GapFinder: revision app that finds your weak exam topics</title>
+<meta name="description" content="Upload your syllabus, notes and past papers. GapFinder quizzes you from your own textbook, finds weak topics and plans your revision around them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/assets/system.css">
+<link rel="stylesheet" href="/static/assets/ui/cards.css">
+<link rel="stylesheet" href="/static/assets/motion/motion.css">
+<link rel="stylesheet" href="/static/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/static/assets/layout/layout.css">
+<link rel="stylesheet" href="/static/assets/layout/demo.css">
+<link rel="stylesheet" href="/static/assets/ui/base.css">
+<link rel="stylesheet" href="/static/assets/ui/window/fragment.css">
+<link rel="stylesheet" href="/static/assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<style>
+:root {
+  --p-bg: #f7f9fd; --p-surface: #edf2fc; --p-ink: #0e1630; --p-muted: #55607a;
+  --p-accent: #2457f5; --p-accent-ink: #ffffff; --p-action: #2457f5; --p-action-ink: #ffffff;
+  --p-inv-bg: #0a1128; --p-inv-surface: #111a38; --p-inv-ink: #eef2ff; --p-inv-muted: #a9b3cc;
+  --p-inv-accent: #7ea2ff; --p-inv-accent-ink: #0a1128; --p-inv-action: #ffffff; --p-inv-action-ink: #0a1128;
+  --font-display: "Funnel Display", system-ui, sans-serif;
+  --font-text: "Funnel Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+  --ly-scale: 0.98;
+}
+
+/* the lit grounds: pale blue with aqua light (the theme's two colours) */
+html[data-ground="sky"] { --ground-bg: #e2eaff; --ground-surface: #f4f7ff; --ground-ink: #0e1630; --ground-muted: #55607a; --ground-accent: #0bb4d6; }
+/* hero art: a slowly drifting blue and aqua light behind the app window */
+.hero__art { background: #e6edff; overflow: hidden; isolation: isolate; }
+.hero__art::before { content: ""; position: absolute; inset: -25%; z-index: -1; pointer-events: none;
+  background: radial-gradient(32% 34% at 28% 30%, rgb(36 87 245 / .55), transparent 70%),
+              radial-gradient(30% 32% at 74% 62%, rgb(11 180 214 / .5), transparent 70%),
+              radial-gradient(34% 34% at 38% 82%, rgb(255 255 255 / .95), transparent 70%),
+              radial-gradient(26% 26% at 82% 18%, rgb(255 255 255 / .9), transparent 70%);
+  filter: blur(24px); animation: gf-drift 16s ease-in-out infinite alternate; }
+@keyframes gf-drift { 0% { transform: translate(0, 0) rotate(0deg) scale(1); } 50% { transform: translate(7%, -5%) rotate(10deg) scale(1.08); } 100% { transform: translate(-6%, 6%) rotate(-8deg) scale(.96); } }
+.hero__art::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .2; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .3 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
+.d-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; color: #3d4247; border-top: 1px solid rgb(0 0 0 / .06); }
+.d-note__line:first-of-type { border-top: 0; }
+.d-note__line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #e7f4ec; color: #17673f; font-style: normal; font-size: 13px; font-weight: 700; }
+.d-note__line i.warn { background: #fdecea; color: #a3271b; }
+.d-note__line b { font-weight: 500; color: #16181a; }
+.hero__proof { font-size: var(--t-small); color: var(--muted); }
+.ly-piece--main .d-row { grid-template-columns: 36px minmax(0, 1fr) 56px 96px; }
+.ly-piece--main .d-main { padding-right: var(--ly-cut-room); }
+.d-thumb.u1 { background: #dcebd9; } .d-thumb.u2 { background: #dde6f5; } .d-thumb.u3 { background: #f4e1d6; } .d-thumb.u4 { background: #ece4cf; }
+.step-cards .card > p, #ai p { color: var(--ink); }
+@media (max-width: 1279px) { .hero__art .d-main__head .d-btn { display: none; } }
+@media (max-width: 639px) { .ly-piece--main .d-row { grid-template-columns: 36px minmax(0, 1fr) 96px; } }
+@media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 270px; } }
+
+/* app-frame: the quiz list beside the open, cited result */
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { max-height: 252px; }
+  .app > .app__pane--list::after { display: none; }
+  .app .ui-win__side { display: none; }
+  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
+}
+.ui-win__st.is-wrong { color: #a3271b; background: #fdecea; }
+.qv { padding: 28px 32px 40px; display: grid; gap: 14px; font: 400 14px/1.5 var(--u-font, var(--font-text)); color: var(--u-ink); }
+.qv__meta { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--u-muted); }
+.qv__tag { padding: 2px 8px; border-radius: 99px; background: #fdecea; color: #a3271b; font-weight: 500; }
+.qv h4 { margin: 0; font: 500 18px/1.35 var(--font-display); letter-spacing: -0.01em; color: var(--u-ink); }
+.qv__opts { display: grid; gap: 6px; }
+.qv__opt { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border: 1px solid var(--u-line); border-radius: 8px; }
+.qv__opt.is-picked { border-color: #e6a39c; background: #fdf3f2; }
+.qv__opt.is-right { border-color: #9ccdb0; background: #eff8f2; }
+.qv__opt small { font-size: 12px; color: var(--u-muted); }
+.qv__why { padding: 12px 14px; border-radius: 8px; background: var(--u-subtle, #f4f4f1); }
+.qv__why b { font-weight: 500; }
+.qv__quote { margin: 0; padding-left: 12px; border-left: 2px solid #2563eb; color: var(--u-muted); }
+.qv__cite { justify-self: start; font: 500 12px/1 var(--font-mono); color: #1d4ed8; background: #eff4ff; padding: 6px 9px; border-radius: 6px; }
+
+/* steps: three cards with an inset panel on the lit sage ground */
+.step-cards .panel { --p-h: 248px; background:
+    radial-gradient(80% 70% at 20% 0%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%),
+    var(--ground-bg); }
+.step-cards .d-card { box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 14px 32px -18px rgb(0 0 0 / .35); }
+.step-cards .d-note__line:first-of-type { border-top: 1px solid rgb(0 0 0 / .06); }
+.step-cards .stage > .at-rise { --ax: 20px; --ay: 28px; --fit-max: 300px; }
+.step-cards > .card { grid-column: 1 / -1; }
+@media (min-width: 1024px) { .step-cards > .card { grid-column: auto / span 4; } }
+@media (min-width: 640px) and (max-width: 1023px) {
+  .step-cards > .card { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-auto-rows: min-content; column-gap: var(--s-6); align-content: start; }
+  .step-cards > .card > :not(.panel) { grid-column: 1; }
+  .step-cards > .card > .panel { grid-column: 2; grid-row: 1 / span 4; --p-h: 208px; margin: calc(var(--c-gap) - var(--c-pad)) calc(var(--c-gap) - var(--c-pad)) calc(var(--c-gap) - var(--c-pad)) 0; border-radius: calc(var(--c-r) - var(--c-gap)); }
+}
+@media (max-width: 639px) { .step-cards .panel { --p-h: 148px; } .step-cards > .card > .panel { margin-top: var(--s-5); } }
+.d-mini { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 6px 10px; align-items: center; font: 400 13px/1.3 var(--font-text); color: #3d4247; }
+.d-mini .d-bar { margin: 0; }
+
+/* the retrieval diagram panel */
+#ai .panel { --p-h: 540px; }
+.faq-panel { --p-h: 300px; margin-top: var(--s-7); background: radial-gradient(80% 70% at 20% 0%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%), var(--ground-bg); }
+.faq-panel .d-card { box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 14px 32px -18px rgb(0 0 0 / .35); }
+.faq-panel .stage > .at-rise { --ax: 28px; --ay: 40px; --fit-max: 360px; }
+.faq-panel .d-note__line:first-of-type { border-top: 1px solid rgb(0 0 0 / .06); }
+/* ---------- motion (all of it rests under reduced motion) ---------- */
+/* headline: the key phrase in the theme gradient, its underline drawn once on load */
+.gf-hl { background: linear-gradient(100deg, #2457f5, #0bb4d6); -webkit-background-clip: text; background-clip: text; color: transparent; position: relative; white-space: nowrap; }
+.gf-hl::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.04em; height: .07em; border-radius: 1em; background: linear-gradient(90deg, #2457f5, #0bb4d6);
+  transform-origin: left; transform: scaleX(0); animation: gf-draw 1s .5s var(--ease-out, cubic-bezier(.2,.7,.2,1)) forwards; }
+@keyframes gf-draw { to { transform: scaleX(1); } }
+/* hero window: rows arrive one by one on load, then a soft scan passes down the list every few seconds */
+.hero__art .d-row { animation: gf-row .55s cubic-bezier(.2,.7,.2,1) both; }
+.hero__art .d-row:nth-child(1) { animation-delay: .25s; } .hero__art .d-row:nth-child(2) { animation-delay: .35s; } .hero__art .d-row:nth-child(3) { animation-delay: .45s; }
+.hero__art .d-row:nth-child(4) { animation-delay: .55s; } .hero__art .d-row:nth-child(5) { animation-delay: .65s; } .hero__art .d-row:nth-child(6) { animation-delay: .75s; }
+@keyframes gf-row { from { opacity: 0; transform: translateY(10px); } }
+.hero__art .d-rows { position: relative; }
+.hero__art .d-rows::after { content: ""; position: absolute; left: 0; right: 0; height: 56px; top: 0; pointer-events: none; border-radius: 10px;
+  background: linear-gradient(180deg, transparent, rgb(36 87 245 / .08), transparent); animation: gf-scan 5s 1.6s ease-in-out infinite; opacity: 0; }
+@keyframes gf-scan { 0% { transform: translateY(-56px); opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 85%, 100% { transform: translateY(330px); opacity: 0; } }
+.hero__art .d-chip--out { animation: gf-pulse 2.6s 1.4s ease-in-out infinite; }
+@keyframes gf-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(217 45 32 / 0); } 50% { box-shadow: 0 0 0 5px rgb(217 45 32 / .14); } }
+/* quiz frame: the answer is picked, marked wrong, the right one lights up, then the explanation and its source appear (8 s loop) */
+.gf-loop .qv__opt.is-picked { animation: gf-picked 8s infinite; }
+.gf-loop .qv__opt.is-right { animation: gf-right 8s infinite; }
+.gf-loop .qv__opt small { animation: gf-fade 8s infinite; }
+.gf-loop :is(.qv__why, .qv__quote, .qv__cite, .qv__tag) { animation: gf-show 8s infinite; }
+.gf-loop .qv__quote { animation-delay: .25s; } .gf-loop .qv__cite { animation-delay: .4s; }
+@keyframes gf-picked { 0%, 8% { border-color: var(--u-line); background: transparent; } 12%, 18% { border-color: #2457f5; background: #eef2ff; } 24%, 92% { border-color: #f5a8a1; background: #fef3f2; } 100% { border-color: var(--u-line); background: transparent; } }
+@keyframes gf-right { 0%, 26% { border-color: var(--u-line); background: transparent; } 32%, 92% { border-color: #8fd9b0; background: #ecfdf3; } 100% { border-color: var(--u-line); background: transparent; } }
+@keyframes gf-fade { 0%, 22% { opacity: 0; } 28%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes gf-show { 0%, 34% { opacity: 0; transform: translateY(6px); } 42%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+/* step cards: the first card plays on its own; the others play while the pointer rests on them */
+.gf-steps .d-bar i { transform-origin: left; }
+.gf-steps .card:first-child .d-note__line, .gf-steps .card:hover .d-note__line { animation: gf-tick 4s infinite both; }
+.gf-steps .card:first-child .d-note__line:nth-child(3), .gf-steps .card:hover .d-note__line:nth-child(3) { animation-delay: .2s; }
+.gf-steps .card:first-child .d-note__line:nth-child(4), .gf-steps .card:hover .d-note__line:nth-child(4) { animation-delay: .4s; }
+.gf-steps .card:hover .d-bar i { animation: gf-bar 4s infinite both; }
+@keyframes gf-tick { 0% { opacity: 0; transform: translateX(-8px); } 12%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes gf-bar { 0% { transform: scaleX(0); } 30%, 90% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero__art::before, .gf-hl::after, .hero__art .d-row, .hero__art .d-rows::after, .hero__art .d-chip--out,
+  .gf-loop *, .gf-steps * { animation: none !important; }
+  .gf-hl::after { transform: none; }
+}
+</style>
+</head>
+<body>
+<!-- kind: software. deal: hero collage · palette clean white + blue (client choice) · type funnel · radius soft · ground sky ·
+     nav-centre · footer-dark · close-type · rhythm surface-pairs · buttons arrow · mark arc · features steps ·
+     no shader effect, no moment (the lit ground carries the hero). -->
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>GapFinder</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#app-frame">Quiz</a></div>
+      <div class="nav__item"><a class="nav__link" href="#steps">Steps</a></div>
+      <div class="nav__item"><a class="nav__link" href="#ai">Retrieval</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/app">Log in</a>
+      <a class="btn btn--primary" href="/demo">Try the demo account<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--collage" aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-6">
+        <h1 id="hero-h">Revision app that finds your <span class="gf-hl">weak exam topics</span></h1>
+        <p class="hero__lead">Upload your syllabus, notes and past papers. GapFinder quizzes you from your own textbook, marks every topic weak, medium or strong, and plans your revision around the gaps.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="/demo">Try the demo account<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#steps">See the steps</a></div>
+        <p class="hero__proof">The first quiz asks 15 questions across every syllabus topic.</p>
+      </div>
+      <div class="hero__art span-6 start-7" role="img" aria-label="GapFinder's gap report with photosynthesis marked weak, and the revision plan updated after a quiz">
+        <div class="ly-piece ly-piece--main d-win" aria-hidden="true">
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>GapFinder · Biology, Life Processes</span></div>
+          <div class="d-win__body">
+            <div class="d-side">
+              <span><i></i>Materials</span><span><i></i>Topic map</span><span><i></i>Quiz</span><span class="is-on"><i></i>Gap report</span><span><i></i>Plan</span>
+              <span class="d-side__label">Attempts</span><span><i></i>Quiz 1 · 40%</span><span><i></i>Quiz 2 · 67%</span>
+            </div>
+            <div class="d-main">
+              <div class="d-main__head"><h4>Gap report</h4><span class="d-btn">New quiz</span></div>
+              <div class="d-tabs"><span class="is-on">All 11</span><span>Weak 3</span><span>Medium 2</span></div>
+              <div class="d-rows">
+                <div class="d-row"><span class="d-thumb u1"></span><div><b>Photosynthesis</b><small>Missed: light reaction · 4 exam Qs</small></div><span class="num">1/3</span><span class="d-chip d-chip--out">Weak</span></div>
+                <div class="d-row"><span class="d-thumb u4"></span><div><b>Human excretory system</b><small>Missed: nephron · 4 exam Qs</small></div><span class="num">1/2</span><span class="d-chip d-chip--low">Medium</span></div>
+                <div class="d-row"><span class="d-thumb u1"></span><div><b>Digestive enzymes</b><small>Missed: bile · 3 exam Qs</small></div><span class="num">0/2</span><span class="d-chip d-chip--out">Weak</span></div>
+                <div class="d-row"><span class="d-thumb u3"></span><div><b>Heart and circulation</b><small>2 exam Qs</small></div><span class="num">2/2</span><span class="d-chip">Strong</span></div>
+                <div class="d-row"><span class="d-thumb u2"></span><div><b>Aerobic respiration</b><small>Missed: ATP · 2 exam Qs</small></div><span class="num">1/2</span><span class="d-chip d-chip--low">Medium</span></div>
+                <div class="d-row"><span class="d-thumb u3"></span><div><b>Transport in plants</b><small>2 exam Qs</small></div><span class="num">2/2</span><span class="d-chip">Strong</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ly-piece ly-piece--note d-card" aria-hidden="true" data-ly-steps="700">
+          <div class="d-card__row"><h5>Plan updated after quiz 2</h5><span class="d-chip" data-step data-step-at="4">Saved</span></div>
+          <div class="d-note__line" data-step><i class="warn">!</i><span><b>Photosynthesis</b>, 1 of 3 right</span></div>
+          <div class="d-note__line" data-step><i>✓</i><span>Moved to <b>day 1</b>, 60 minutes</span></div>
+          <div class="d-note__line" data-step><i>✓</i><span>Re-test booked for <b>day 5</b></span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="app-frame" aria-labelledby="app-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="app-h" class="span-6">GapFinder quiz results cite your textbook</h2>
+        <p class="span-6 start-7">Each question is written from one passage of your own notes. After you answer, GapFinder says why you were right or wrong and quotes the section it came from. <a class="link" href="#steps">See the 3 steps</a></p>
+      </div>
+      <div class="ui app fill gf-loop" role="img" aria-label="Quiz results: a wrong answer on the light reaction, explained with a quote from section 6.1 of the textbook" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Quiz 2 <i>/</i> <b>Results</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><span class="ui-win__ph">67%</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on">All<em>9</em></span>
+                <span class="ui-win__nav">Wrong<em>3</em></span>
+                <span class="ui-win__nav">Right<em>6</em></span>
+                <span class="ui-win__label">Units</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Nutrition</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Respiration</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Topic</span><span>Question</span><span>Result</span><span>Q</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="1">U1</span><span class="ui-win__who">Photosynthesis</span><span class="ui-win__sub">What splits water molecules?</span><span class="ui-win__st is-wrong">Wrong</span><span class="ui-win__age">1</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="1">U1</span><span class="ui-win__who">Photosynthesis</span><span class="ui-win__sub">Where the Calvin cycle runs</span><span class="ui-win__st is-done">Right</span><span class="ui-win__age">2</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="3">U1</span><span class="ui-win__who">Digestive enzymes</span><span class="ui-win__sub">Is bile an enzyme?</span><span class="ui-win__st is-wrong">Wrong</span><span class="ui-win__age">3</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="4">U4</span><span class="ui-win__who">Excretory system</span><span class="ui-win__sub">What the glomerulus does</span><span class="ui-win__st is-done">Right</span><span class="ui-win__age">4</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="2">U2</span><span class="ui-win__who">Aerobic respiration</span><span class="ui-win__sub">Where pyruvate is broken down</span><span class="ui-win__st is-wrong">Wrong</span><span class="ui-win__age">5</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="5">U3</span><span class="ui-win__who">Heart</span><span class="ui-win__sub">Why ventricles are thicker</span><span class="ui-win__st is-done">Right</span><span class="ui-win__age">6</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="5">U3</span><span class="ui-win__who">Transport in plants</span><span class="ui-win__sub">What translocation moves</span><span class="ui-win__st is-done">Right</span><span class="ui-win__age">7</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="4">U4</span><span class="ui-win__who">Excretion in plants</span><span class="ui-win__sub">Where resins are stored</span><span class="ui-win__st is-done">Right</span><span class="ui-win__age">8</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="2">U2</span><span class="ui-win__who">Respiratory system</span><span class="ui-win__sub">Where gas exchange happens</span><span class="ui-win__st is-done">Right</span><span class="ui-win__age">9</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="qv">
+            <div class="qv__meta"><span class="qv__tag">Wrong</span><span>Question 1 · Photosynthesis</span></div>
+            <h4>In the _____, light energy absorbed by chlorophyll is used to split water molecules into hydrogen and oxygen.</h4>
+            <div class="qv__opts">
+              <div class="qv__opt is-picked"><span>dark reaction</span><small>Your answer</small></div>
+              <div class="qv__opt is-right"><span>light reaction</span><small>Correct</small></div>
+              <div class="qv__opt"><span>Calvin cycle</span></div>
+              <div class="qv__opt"><span>transpiration</span></div>
+            </div>
+            <div class="qv__why"><b>Why:</b> the dark reaction does not use light directly. Splitting water needs light, so it happens in the light reaction.</div>
+            <p class="qv__quote">“In the light reaction, light energy absorbed by chlorophyll is used to split water molecules into hydrogen and oxygen; this splitting of water is called photolysis.”</p>
+            <span class="qv__cite">Textbook Ch.6 › 6.1 Photosynthesis</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="steps" aria-labelledby="steps-h" style="--hm: 2">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="steps-h">Find your gaps in 3 steps. <span class="muted">Then re-test, and the plan follows.</span></h2>
+      </div>
+      <div class="grid step-cards gf-steps">
+        <article class="card card--row">
+          <span class="step-num">1</span>
+          <h3>Upload your material</h3>
+          <p>A syllabus, textbook chapters or notes, and past papers, as PDF or text.</p>
+          <div class="panel panel--inset" role="img" aria-label="A syllabus, a textbook chapter and two past papers indexed">
+            <div class="stage"><div class="at-rise fit"><div class="d-card" aria-hidden="true">
+              <div class="d-card__row"><h5>Materials</h5><span class="d-chip">Indexed</span></div>
+              <div class="d-note__line"><i>✓</i><span><b>Syllabus</b>, 11 topics</span></div>
+              <div class="d-note__line"><i>✓</i><span><b>Textbook Ch.6</b>, 24 passages</span></div>
+              <div class="d-note__line"><i>✓</i><span><b>Past papers</b>, 22 questions mapped</span></div>
+            </div></div></div>
+          </div>
+        </article>
+        <article class="card card--row">
+          <span class="step-num">2</span>
+          <h3>Take the diagnostic quiz</h3>
+          <p>Questions come from your own textbook, so a wrong answer points at a real section.</p>
+          <div class="panel panel--inset" role="img" aria-label="Quiz 1 scores by unit: nutrition 40 percent, respiration 67 percent, transport 100 percent">
+            <div class="stage"><div class="at-rise fit"><div class="d-card" aria-hidden="true">
+              <div class="d-card__row"><h5>Quiz 1 by unit</h5><span class="d-chip d-chip--low">40%</span></div>
+              <div class="d-mini">
+                <span>Nutrition</span><span>40%</span><div class="d-bar" style="--v: 40%; --d-accent: #c0392b; grid-column: 1 / -1"><i></i></div>
+                <span>Respiration</span><span>67%</span><div class="d-bar" style="--v: 67%; --d-accent: #c98a1b; grid-column: 1 / -1"><i></i></div>
+                <span>Transport</span><span>100%</span><div class="d-bar" style="--v: 100%; --d-accent: #1f7a4d; grid-column: 1 / -1"><i></i></div>
+              </div>
+            </div></div></div>
+          </div>
+        </article>
+        <article class="card card--row">
+          <span class="step-num">3</span>
+          <h3>Follow the revision plan</h3>
+          <p>Weak and often-examined topics come first, fitted to the days and hours you have.</p>
+          <div class="panel panel--inset" role="img" aria-label="Day 1 of the plan: photosynthesis 60 minutes, digestive enzymes 60 minutes">
+            <div class="stage"><div class="at-rise fit"><div class="d-card" aria-hidden="true">
+              <div class="d-card__row"><h5>Day 1 of 5</h5><span class="d-chip">2 hours</span></div>
+              <div class="d-note__line"><i class="warn">!</i><span><b>Photosynthesis</b>, 60 min</span></div>
+              <div class="d-note__line"><i class="warn">!</i><span><b>Digestive enzymes</b>, 60 min</span></div>
+              <div class="d-note__line"><i>✓</i><span>Read <b>6.1</b>, practise 2 past Qs</span></div>
+            </div></div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="ai" aria-labelledby="ai-h" style="--hm: 2">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-6 split-col">
+          <h2 id="ai-h">Where GapFinder uses retrieval and AI</h2>
+          <p>GapFinder first looks up the passages in your material that match a topic. Only those passages go to the AI model, and every question must cite one of them.</p>
+          <p>Marking, weak and strong levels and the plan are plain arithmetic, so the same answers always give the same report.</p>
+        </div>
+        <div class="span-6 start-7">
+          <div class="panel"><div class="dg" data-diagram><script type="application/json">{"layout":"lanes","alt":"Your textbook goes to retrieval, which hands only matching passages to quiz questions, answer feedback and explanations.","input":{"label":"Textbook","icon":"ui:book-open","sub":"PDF or text"},"core":{"label":"Retrieval","icon":"ui:search","sub":"BM25"},"lanes":[{"label":"Quiz questions","icon":"ui:list-checks","done":true,"sub":"Cite a passage"},{"label":"Answer feedback","icon":"ui:message-square","done":true,"sub":"Quotes the source"},{"label":"Explanations","icon":"ui:pen-line","done":true,"sub":"Refuses if not found"}]}</script></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h" style="--hm: 2">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-6">
+          <h2 id="faq-h">Questions</h2>
+          <p>What students and teachers ask before the first quiz.</p>
+          <div class="panel faq-panel" role="img" aria-label="The explain assistant answering whether bile is an enzyme, citing section 6.3 of the textbook">
+            <div class="stage"><div class="at-rise fit"><div class="d-card" aria-hidden="true">
+              <div class="d-card__row"><h5>Explain: is bile an enzyme?</h5><span class="d-chip">Cited</span></div>
+              <div class="d-note__line"><i>✓</i><span><b>No.</b> Bile breaks fat into small droplets</span></div>
+              <div class="d-note__line"><i>✓</i><span>Made in the liver, kept in the gall bladder</span></div>
+              <div class="d-note__line"><i>✓</i><span>Source: Ch.6 › <b>6.3 Digestive enzymes</b></span></div>
+            </div></div></div>
+          </div>
+        </div>
+        <div class="span-6 start-7 faq">
+          <div class="faq__item"><h3>Does GapFinder use facts from outside my notes?</h3><p>No. Questions, feedback and explanations come only from passages retrieved from your uploads. If your notes don't cover a question, the assistant says so.</p></div>
+          <div class="faq__item"><h3>Which files can I upload?</h3><p>PDFs with selectable text, plain text and Markdown, or text pasted in. Scanned pages need OCR first.</p></div>
+          <div class="faq__item"><h3>How does GapFinder mark a topic weak or strong?</h3><p>Under 50% is weak, under 80% medium, and 80% or more strong. Your latest attempt counts most.</p></div>
+          <div class="faq__item"><h3>Does the plan change after another quiz?</h3><p>Yes. Each quiz rebuilds the plan and lists what moved, such as a topic going from weak to strong.</p></div>
+          <div class="faq__item"><h3>Does GapFinder work without an AI key?</h3><p>Yes. Offline, questions are fill-in-the-blank items cut from your textbook's own sentences.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head"><h2 id="close-h">Find your weak topics before the exam</h2></div>
+      <p class="t-small muted">The demo account comes with a Data Structures syllabus, a textbook chapter and two test papers.</p>
+      <a class="btn btn--primary btn--xl btn--wide" href="/demo">Try the demo account<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-5">
+          <a class="nav__logo footer__name" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>GapFinder</a>
+          <p class="footer__lede">Revision app that finds your weak exam topics.</p>
+        </div>
+        <div class="span-3 start-7 footer__col"><h4>Product</h4><ul><li><a href="#app-frame">Quiz</a></li><li><a href="#steps">Steps</a></li><li><a href="#ai">Retrieval</a></li></ul></div>
+        <div class="span-3 footer__col"><h4>App</h4><ul><li><a href="/app">Log in</a></li><li><a href="#faq">Questions</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 GapFinder</span>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/static/assets/system.js"></script>
+<script type="module" src="/static/assets/motion/motion.js"></script>
+<script type="module" src="/static/assets/layout/layout.js"></script>
+<script type="module" src="/static/assets/diagrams/mount.js"></script>
+</body>
+</html>

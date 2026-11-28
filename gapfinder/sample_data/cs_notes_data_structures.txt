@@ -1,0 +1,71 @@
+# Chapter 4: Data Structures and Algorithms
+
+## 4.1 Arrays
+An **array** is a collection of elements of the same type stored in **contiguous memory** locations. Each element is identified by an **index**, which usually starts at 0. Because the address of any element can be calculated directly from the base address and the index, an array supports **random access**: reading or writing the element at any index takes constant time, O(1).
+
+The size of a simple array is fixed when it is created. **Insertion** or **deletion** in the middle of an array is expensive, because every element after that position must be shifted one place; in the worst case this takes O(n) time for an array of n elements. A **two-dimensional array** stores data in rows and columns, like a matrix. In **row-major order**, all elements of the first row are stored before the elements of the second row.
+
+## 4.2 Linked Lists
+A **linked list** is a linear data structure made of **nodes**. Each node stores a data value and a **pointer** (or reference) to the next node. The first node is called the **head**, and the last node points to null. Unlike an array, the nodes of a linked list need not be stored in contiguous memory, so the list can grow and shrink while the program runs.
+
+In a **singly linked list**, each node points only to the next node, so the list can be traversed in one direction. In a **doubly linked list**, each node has two pointers, one to the next node and one to the previous node, so the list can be traversed in both directions at the cost of extra memory. In a **circular linked list**, the last node points back to the head instead of null.
+
+Inserting a node at the beginning of a linked list takes O(1) time, because only the head pointer changes. However, a linked list does not support random access: to reach the k-th node, the list must be traversed from the head, which takes O(n) time.
+
+## 4.3 Stacks
+A **stack** is a linear data structure that follows the **LIFO** principle: Last In, First Out. Elements are added and removed at one end only, called the **top**. Adding an element is called **push**, and removing the top element is called **pop**. The **peek** operation returns the top element without removing it. All three operations take O(1) time.
+
+Trying to push onto a stack that is already full causes **stack overflow**, and trying to pop from an empty stack causes **stack underflow**. Stacks are used for **expression evaluation**, such as evaluating a **postfix expression** and converting infix expressions to postfix. They are also used to check balanced parentheses and to implement the undo feature in editors. When a function calls itself, the system uses a **call stack** to store the return address and local variables of each call; this is how **recursion** is implemented.
+
+## 4.4 Queues
+A **queue** is a linear data structure that follows the **FIFO** principle: First In, First Out. Elements are added at the **rear** and removed from the **front**. Adding an element is called **enqueue**, and removing an element is called **dequeue**. A queue models real-life waiting lines, such as print jobs sent to a printer.
+
+In a simple array-based queue, the space freed at the front after dequeue cannot be reused. A **circular queue** solves this problem by connecting the last position back to the first, so the rear wraps around to the beginning of the array when space is free. In a **priority queue**, each element has a priority and the element with the highest priority is removed first, regardless of the order in which it arrived. Priority queues are usually implemented with a **heap**.
+
+## 4.5 Binary Trees
+A **tree** is a non-linear data structure that stores data in a hierarchy. The topmost node is the **root**, and a node with no children is a **leaf**. In a **binary tree**, each node has at most two children, called the left child and the right child. The **height** of a tree is the number of edges on the longest path from the root to a leaf.
+
+**Tree traversal** means visiting every node exactly once. In **inorder traversal**, the left subtree is visited first, then the root, then the right subtree. In **preorder traversal**, the root is visited first, then the left subtree, then the right subtree. In **postorder traversal**, the left subtree and right subtree are visited before the root. Preorder traversal is used to copy a tree, and postorder traversal is used to delete a tree.
+
+## 4.6 Binary Search Trees
+A **binary search tree** (BST) is a binary tree in which, for every node, all values in the left subtree are smaller than the node and all values in the right subtree are larger. Because of this ordering, an **inorder traversal** of a BST visits the values in **sorted order**.
+
+To **search** for a value, we start at the root and move left if the value is smaller or right if it is larger, discarding half of the remaining tree at each step in a balanced tree. **Insertion** follows the same path and adds the new value as a leaf. **Deletion** of a node with two children replaces it with its **inorder successor**, the smallest value in its right subtree.
+
+In a **balanced tree**, the height is about log n, so search, insertion and deletion take O(log n) time. If values are inserted in sorted order, the BST becomes a **skewed tree** that looks like a linked list, and these operations degrade to O(n). Self-balancing trees such as **AVL trees** use rotations to keep the height close to log n.
+
+## 4.7 Graphs
+A **graph** is a set of **vertices** (nodes) connected by **edges**. In an **undirected graph**, edges have no direction, while in a **directed graph** each edge points from one vertex to another. A **weighted graph** stores a cost, such as a distance, on each edge. Graphs model road maps, computer networks and social networks.
+
+A graph can be stored as an **adjacency matrix**, a V x V table where entry (i, j) is 1 if there is an edge from vertex i to vertex j. An adjacency matrix checks an edge in O(1) time but uses O(V squared) space, so it suits **dense graphs**. An **adjacency list** stores, for each vertex, a list of its neighbours; it uses O(V + E) space and suits **sparse graphs**.
+
+**Breadth-first search** (BFS) visits all neighbours of a vertex before going deeper, level by level, and uses a **queue**. BFS finds the shortest path in an unweighted graph. **Depth-first search** (DFS) goes as deep as possible along one path before backtracking, and uses a **stack** or recursion. Both BFS and DFS take O(V + E) time with an adjacency list.
+
+## 4.8 Searching
+**Linear search** checks each element one by one from the start until the target is found or the list ends. It works on any list, sorted or unsorted, and takes O(n) time in the worst case.
+
+**Binary search** works only on a **sorted array**. It compares the target with the middle element; if the target is smaller, the search continues in the left half, and if it is larger, in the right half. Each step halves the search space, so binary search needs at most about log2 n **comparisons** and runs in O(log n) time. For example, a sorted array of 1024 elements needs at most 10 comparisons with binary search, but up to 1024 with linear search.
+
+## 4.9 Simple Sorting
+**Bubble sort** repeatedly compares adjacent elements and **swaps** them if they are in the wrong order. After each **pass**, the largest remaining element moves to its correct position at the end, like a bubble rising. If a pass makes no swaps, the list is already sorted and the algorithm can stop early.
+
+**Selection sort** finds the smallest element in the unsorted part and swaps it with the first unsorted element. It makes at most n - 1 swaps, which is useful when writing to memory is expensive. **Insertion sort** takes each element and inserts it into its correct position among the already sorted elements, like sorting playing cards in the hand. Insertion sort is very fast on lists that are already nearly sorted.
+
+All three simple sorts take O(n squared) time in the worst case. Bubble sort and insertion sort are **stable**, meaning equal elements keep their original order, while the usual selection sort is not stable.
+
+## 4.10 Efficient Sorting
+**Merge sort** uses **divide and conquer**: it divides the array into two halves, sorts each half recursively, and then **merges** the two sorted halves into one sorted array. Merge sort always takes O(n log n) time, in the best, average and worst case, and it is stable, but it needs O(n) extra memory for merging.
+
+**Quick sort** also uses divide and conquer. It chooses an element called the **pivot** and rearranges the array so that smaller elements come before the pivot and larger elements come after it; this step is called **partition**. The two parts are then sorted recursively. Quick sort takes O(n log n) time on average and sorts in place, but its worst case is O(n squared), which happens when the pivot is always the smallest or largest element, for example when the first element is chosen as pivot in an already sorted array. Choosing a random pivot makes the worst case very unlikely.
+
+## 4.11 Time Complexity
+**Time complexity** describes how the running time of an algorithm grows as the input size n grows. **Big O notation** gives an upper bound on this growth and ignores constant factors. Common classes, from fastest to slowest, are O(1) constant, O(log n) logarithmic, O(n) linear, O(n log n), O(n squared) quadratic and O(2 to the power n) exponential.
+
+The **best case** is the input on which an algorithm does the least work, the **worst case** is the input on which it does the most, and the **average case** is the expected work over all inputs. For linear search, the best case is O(1), when the target is the first element, and the worst case is O(n). **Space complexity** measures how much extra memory an algorithm needs as n grows; merge sort needs O(n) extra space, while insertion sort needs only O(1).
+
+## 4.12 Hashing
+**Hashing** stores and finds data in close to constant time. A **hash function** converts a key into an index of an array called a **hash table**. A simple hash function for integer keys is h(k) = k mod m, where m is the table size. A good hash function spreads keys evenly across the table.
+
+A **collision** happens when two different keys produce the same index. In **chaining**, each slot of the table holds a linked list, and all keys that hash to that slot are stored in its list. In **open addressing**, a colliding key is placed in another empty slot found by probing; in **linear probing**, the next slots are checked one by one.
+
+The **load factor** is the number of stored keys divided by the table size. As the load factor rises, collisions become more frequent and operations slow down, so the table is usually resized and all keys rehashed when the load factor passes a limit such as 0.75. With a good hash function and a low load factor, search, insertion and deletion take O(1) time on average.

@@ -1,0 +1,15 @@
+# secrets and local data (also listed in gapfinder/.gitignore)
+.env
+*.db
+__pycache__/
+*.pyc
+
+# local environments and editors
+.venv/
+venv/
+.vscode/
+.idea/
+
+# OS files
+Thumbs.db
+.DS_Store

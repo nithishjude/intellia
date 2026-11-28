@@ -1,0 +1,14 @@
+Unit Test 2 - Data Structures and Algorithms
+
+Q1. Explain how recursion uses the call stack. [3 marks]
+Q2. What is a priority queue? How is it different from a normal queue? [2 marks]
+Q3. Insert the values 50, 30, 70, 20, 40 into an empty binary search tree. Why does inorder traversal of a BST give sorted order? [4 marks]
+Q4. What is a skewed binary search tree? Why does it make search slow? [2 marks]
+Q5. Compare an adjacency matrix and an adjacency list for storing a graph. [3 marks]
+Q6. Explain breadth-first search. Which data structure does it use? [3 marks]
+Q7. Explain merge sort using divide and conquer. What is its time complexity? [4 marks]
+Q8. What is a pivot in quick sort? When does quick sort show its worst case? [3 marks]
+Q9. Compare insertion sort and selection sort. Which one is stable? [3 marks]
+Q10. What is the load factor of a hash table? Why is the table resized when it grows? [2 marks]
+Q11. Explain linear probing in open addressing. [2 marks]
+Q12. Differentiate between best case and worst case time complexity with an example. [2 marks]

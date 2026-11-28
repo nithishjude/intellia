@@ -1,0 +1,62 @@
+# Chapter 6: Life Processes
+
+## 6.1 Photosynthesis
+Photosynthesis is the process by which green plants make their own food. Plants take in **carbon dioxide** from the air and **water** from the soil, and use sunlight to convert them into **glucose**, releasing **oxygen** as a by-product. The green pigment **chlorophyll**, found inside **chloroplasts**, absorbs the light energy needed for this process.
+
+Photosynthesis happens in two stages. In the **light reaction**, light energy absorbed by chlorophyll is used to split water molecules into hydrogen and oxygen; this splitting of water is called **photolysis**. The light reaction also produces ATP and NADPH, which carry energy to the next stage. In the **dark reaction**, also called the **Calvin cycle**, carbon dioxide is reduced to glucose using the ATP and NADPH made in the light reaction. The dark reaction takes place in the **stroma** of the chloroplast and does not need light directly.
+
+Carbon dioxide enters the leaf through tiny pores called **stomata**. Each stoma is surrounded by a pair of **guard cells**, which open and close the pore. Stomata close when the plant is losing too much water. Desert plants take in carbon dioxide at night and store it as an intermediate, which is used by the light-driven reactions during the day.
+
+## 6.2 Human Digestive System
+Digestion begins in the **mouth**, where teeth break food into smaller pieces and saliva moistens it. The food then passes down the **oesophagus** by wave-like muscle contractions called **peristalsis**. In the **stomach**, gastric glands release **hydrochloric acid**, which creates an acidic medium and kills germs, along with mucus that protects the stomach lining.
+
+The **small intestine** is the longest part of the alimentary canal and is the site where digestion is completed. Its inner lining has millions of finger-like projections called **villi**, which greatly increase the surface area for absorption. Each villus is richly supplied with blood vessels that carry the absorbed food to every cell of the body. The **large intestine** absorbs excess water from the undigested food, and the remaining waste is removed through the anus.
+
+## 6.3 Digestive Enzymes
+Enzymes are biological catalysts that break large food molecules into smaller ones. Saliva contains the enzyme **salivary amylase**, which breaks down starch into sugar. In the stomach, the enzyme **pepsin** digests proteins, and it works only in an acidic medium.
+
+The **liver** secretes **bile**, which is stored in the **gall bladder**. Bile is not an enzyme; it makes the food alkaline and breaks large fat globules into smaller ones, a process called **emulsification**. The **pancreas** secretes pancreatic juice containing **trypsin** for digesting proteins and **lipase** for breaking down emulsified fats. Glands in the wall of the small intestine finally convert proteins to **amino acids**, carbohydrates to glucose, and fats to fatty acids and glycerol.
+
+## 6.4 Aerobic Respiration
+Respiration is the process of breaking down food to release energy. In all organisms, the first step happens in the **cytoplasm**, where glucose, a six-carbon molecule, is broken down into a three-carbon molecule called **pyruvate**. This step is called **glycolysis**.
+
+In **aerobic respiration**, pyruvate is broken down further in the **mitochondria** using oxygen, producing carbon dioxide and water. Aerobic respiration releases much more energy than anaerobic respiration. The energy released is stored in the form of **ATP** (adenosine triphosphate), which is often called the energy currency of the cell. When the cell needs energy, ATP is broken down and the energy released drives activities such as muscle contraction.
+
+## 6.5 Anaerobic Respiration
+**Anaerobic respiration** takes place without oxygen. In **yeast**, pyruvate is converted into **ethanol** and carbon dioxide; this process is called **fermentation** and is used in making bread and alcohol.
+
+During vigorous exercise, our muscle cells run short of oxygen. Pyruvate is then converted into **lactic acid**, which builds up in the muscles and causes **muscle cramps**. Anaerobic respiration releases far less energy than aerobic respiration because glucose is only partly broken down.
+
+## 6.6 Human Respiratory System
+Air enters the body through the nostrils, where fine hairs and mucus filter out dust. It then passes through the throat into the **trachea**, which is kept from collapsing by rings of **cartilage**. The trachea divides into two **bronchi**, which divide further into **bronchioles** inside the lungs.
+
+The bronchioles end in balloon-like structures called **alveoli**. The alveoli provide a very large surface area where **gas exchange** takes place: oxygen diffuses into the blood and carbon dioxide diffuses out. When we breathe in, the **diaphragm** flattens and the ribs lift, so the chest cavity becomes larger and air is sucked into the lungs. In humans, oxygen is carried in the blood by the pigment **haemoglobin**, which is present in red blood cells.
+
+## 6.7 Human Heart and Circulation
+The human heart has four chambers. The two upper chambers are the **atria** and the two lower chambers are the **ventricles**. The ventricles have thicker muscular walls than the atria because they must pump blood to various organs. **Valves** ensure that blood does not flow backwards when the atria or ventricles contract.
+
+The right side of the heart receives deoxygenated blood from the body and pumps it to the lungs. The left side receives oxygenated blood from the lungs and pumps it to the rest of the body. Because blood passes through the heart twice in one complete cycle, this is called **double circulation**. Keeping oxygenated and deoxygenated blood separate allows a highly efficient supply of oxygen, which is needed by warm-blooded animals such as birds and mammals.
+
+**Arteries** carry blood away from the heart and have thick, elastic walls because the blood in them is under high pressure. **Veins** collect blood from organs and bring it back to the heart; they have thinner walls and valves. **Capillaries** are the smallest blood vessels, with walls only one cell thick, where exchange of materials with body cells takes place.
+
+## 6.8 Blood and Lymph
+Blood consists of a fluid medium called **plasma**, in which blood cells are suspended. Plasma transports food, carbon dioxide and nitrogenous wastes in dissolved form. **Red blood cells** carry oxygen. **Platelets** circulate in the blood and help it to clot at the site of an injury, which prevents loss of blood.
+
+**Lymph** is another fluid involved in transport. Some plasma, proteins and blood cells escape through pores in the walls of capillaries into the spaces between cells, forming lymph. Lymph is similar to plasma but is colourless and contains less protein. Lymph carries digested and absorbed fat from the intestine and drains excess fluid from the spaces between cells back into the blood.
+
+## 6.9 Transport in Plants
+Plants have two kinds of conducting tissue. **Xylem** moves water and minerals obtained from the soil up to the leaves. **Phloem** transports products of photosynthesis from the leaves to other parts of the plant.
+
+Loss of water vapour from the aerial parts of the plant, mainly through stomata, is called **transpiration**. Transpiration creates a suction pull that draws water up through the xylem from the roots, and it also helps in regulating the temperature of the plant. The transport of soluble products of photosynthesis through phloem is called **translocation**. Translocation uses energy from ATP, unlike the movement of water in xylem.
+
+## 6.10 Human Excretory System
+The human excretory system includes a pair of **kidneys**, a pair of **ureters**, a **urinary bladder** and a **urethra**. The kidneys remove nitrogenous wastes such as **urea** from the blood.
+
+Each kidney contains a large number of filtration units called **nephrons**. At the start of each nephron is a cup-shaped structure called **Bowman's capsule**, which surrounds a cluster of very thin-walled capillaries called the **glomerulus**. Blood is filtered in the glomerulus. As the filtrate flows along the tubule, useful substances such as glucose, amino acids, salts and a major amount of water are **selectively reabsorbed**. The urine formed in each kidney passes through the ureter into the urinary bladder, where it is stored until it is released through the urethra.
+
+If the kidneys fail, an artificial kidney can be used to remove nitrogenous wastes from the blood through **dialysis**.
+
+## 6.11 Excretion in Plants
+Plants use different strategies for excretion. They get rid of excess water by **transpiration**, and they release oxygen produced during photosynthesis. Many plant waste products are stored in **cellular vacuoles**. Waste products may also be stored in leaves that later fall off.
+
+Other wastes are stored as **resins** and **gums**, especially in old xylem. Plants also excrete some waste substances into the soil around them through their roots.

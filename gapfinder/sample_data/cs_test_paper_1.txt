@@ -1,0 +1,12 @@
+Unit Test 1 - Data Structures and Algorithms
+
+Q1. What is meant by random access in an array? Why does insertion in the middle of an array take O(n) time? [2 marks]
+Q2. Distinguish between a singly linked list and a doubly linked list. [3 marks]
+Q3. Explain push and pop operations on a stack. What is stack underflow? [3 marks]
+Q4. Evaluate the postfix expression 6 2 3 + * using a stack. Show each step. [3 marks]
+Q5. Why is a circular queue better than a simple array-based queue? [2 marks]
+Q6. Write the inorder, preorder and postorder traversal of a given binary tree. [3 marks]
+Q7. Search for the value 23 in the sorted array 4, 8, 15, 16, 23, 42 using binary search. How many comparisons are needed? [3 marks]
+Q8. Sort the list 5, 1, 4, 2, 8 using bubble sort and show each pass. [4 marks]
+Q9. What is Big O notation? Give the worst case time complexity of linear search. [2 marks]
+Q10. What is a collision in hashing? Explain chaining with an example. [3 marks]

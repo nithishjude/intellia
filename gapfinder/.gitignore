@@ -1,0 +1,5 @@
+gapfinder.db
+__pycache__/
+.env
+shots/
+.taste-skill/
