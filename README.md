@@ -133,7 +133,12 @@ The app deploys to Vercel as a Python (Flask) function, with the front end serve
 | Upload size | 25 MB | 4 MB per upload (Vercel's request limit is 4.5 MB) |
 | Static files | Served by Flask | Served by Vercel's CDN from `public/static` |
 
-Because each Vercel instance has its own temporary database, a login is tied to both the user id **and** the email. If a request lands on an instance where that account doesn't exist, the user is simply asked to log in again; a session can never open another person's data. For permanent storage, move `db.py` to a hosted database such as Neon Postgres or Turso.
+Each Vercel instance has its own temporary database, so logins are identified by **email** (never by id) in a cookie signed with `GAPFINDER_SECRET`. **Set the same `GAPFINDER_SECRET` on Vercel**: if instances signed cookies with different keys, every request after logging in would return 401. (If it's unset, a stable key is derived from your API keys as a fallback.)
+
+- The **demo account** exists on every instance, so it stays logged in wherever a request lands.
+- An **account you register online** exists only on the instance that created it. If a request lands elsewhere, the user is asked to log in again, and a session can never open another person's data.
+
+For permanent accounts and data, move `db.py` to a hosted database such as Neon Postgres or Turso.
 
 ---
 

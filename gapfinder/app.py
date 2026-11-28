@@ -37,13 +37,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ON_VERCEL = bool(os.environ.get("VERCEL"))
 # public/static is served by Vercel's CDN at /static/...; locally Flask serves the same folder.
 app = Flask(__name__, static_folder=os.path.join(HERE, "public", "static"), static_url_path="/static")
-_secret = os.environ.get("GAPFINDER_SECRET")
-if not _secret and ON_VERCEL:
-    # never sign sessions with a public default online; without a configured secret each
-    # instance gets a random one (users may have to log in again when Vercel switches instance)
-    _secret = os.urandom(32).hex()
-    print("WARNING: GAPFINDER_SECRET is not set; using a random per-instance session secret")
-app.secret_key = _secret or "dev-secret-change-me"
+def _session_secret():
+    """Every Vercel instance must sign cookies with the same secret, or a login made on one
+    instance is rejected by the next (401 on every request after logging in)."""
+    configured = os.environ.get("GAPFINDER_SECRET")
+    if configured:
+        return configured
+    if not ON_VERCEL:
+        return "dev-secret-change-me"
+    # No secret configured: derive a stable one from the API keys every instance shares.
+    import hashlib
+    keys = "|".join(os.environ.get(k, "") for k in ("GROQ_API_KEY", "HF_TOKEN", "ANTHROPIC_API_KEY"))
+    if keys.strip("|"):
+        return hashlib.sha256(("gapfinder-session-v1|" + keys).encode()).hexdigest()
+    print("WARNING: set GAPFINDER_SECRET; using a random per-instance session secret")
+    return os.urandom(32).hex()
+
+
+app.secret_key = _session_secret()
 # Vercel rejects request bodies over 4.5 MB before they reach Flask
 app.config["MAX_CONTENT_LENGTH"] = (4 if ON_VERCEL else 25) * 1024 * 1024
 
@@ -58,16 +69,19 @@ def _login(user_id, email):
 def login_required(fn):
     @wraps(fn)
     def wrapper(*a, **kw):
-        uid, email = session.get("uid"), session.get("email")
-        if uid is None or not email:
+        email = session.get("email")
+        if not email:
             return jsonify(error="Please log in"), 401
-        # On Vercel every instance has its own temporary database, so the same id can belong to a
-        # different person elsewhere. Only accept the session if id and email match here.
+        # The signed cookie identifies the user by email, never by id: on Vercel every instance has
+        # its own temporary database, where the same account can have a different id, and the
+        # same id can belong to someone else.
         with db.connect() as con:
-            if not db.row(con, "SELECT 1 FROM users WHERE id=? AND email=?", uid, email):
-                session.clear()
-                return jsonify(error="Your session expired, please log in again"), 401
-        return fn(uid, *a, **kw)
+            u = db.row(con, "SELECT id FROM users WHERE email=?", email)
+        if not u:  # account was created on another instance and doesn't exist here
+            session.clear()
+            return jsonify(error="Your session expired, please log in again"), 401
+        session["uid"] = u["id"]
+        return fn(u["id"], *a, **kw)
     return wrapper
 
 
