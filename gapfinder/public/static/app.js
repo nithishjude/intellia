@@ -42,6 +42,7 @@ async function api(path, opts = {}) {
   const r = await fetch(path, init);
   const data = await r.json().catch(() => ({}));
   if (r.status === 401 && path !== "/api/login") { showLogin(); throw new Error(data.error || "Please log in"); }
+  if (r.status === 413) throw new Error(`That file is too big to upload here (up to ${state.uploadMB || 4} MB per upload). Split the PDF or paste the text instead.`);
   if (!r.ok) throw new Error(data.error || `Request failed (${r.status})`);
   // quiz, grading and explain may call the model: show at once if it just ran out of credits
   if (init.method === "POST" && /^\/api\/(quiz|explain)/.test(path)) refreshAI();
@@ -93,6 +94,11 @@ async function boot() {
     $("#avatar").textContent = name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
     $("#who").innerHTML = `<b>${esc(name)}</b><span>${esc(me.user.email)}</span>`;
     renderAI(me.ai);
+    state.uploadMB = me.upload_mb;
+    if (me.temporary_storage && !state.warnedTemp) {
+      state.warnedTemp = true;
+      toast("Online demo: your uploads and quiz history are temporary and may reset.");
+    }
     $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
     await refreshSteps();
     go("materials"); // every visit starts at step 1, Materials
@@ -211,7 +217,7 @@ views.materials = async () => {
         <label class="drop" id="drop">
           <span class="ico">${ico("upload")}</span>
           <b style="font-weight:500">Drop PDFs or text files here</b>
-          <span class="muted small">or click to choose · PDF, .txt, .md · up to 25 MB</span>
+          <span class="muted small">or click to choose · PDF, .txt, .md · up to ${state.uploadMB || 25} MB</span>
           <input type="file" name="files" multiple accept=".pdf,.txt,.md" hidden>
           <div class="files" id="fileList"></div>
         </label>

@@ -1,0 +1,6 @@
+.env
+*.db
+__pycache__/
+shots/
+.taste-skill/
+docs/

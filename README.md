@@ -19,7 +19,8 @@ Upload ──► Topic map ──► Diagnostic quiz ──► Gap report ──
 1. [Features](#features)
 2. [Screenshots](#screenshots)
 3. [Quick start](#quick-start)
-4. [Configuration and AI providers](#configuration-and-ai-providers)
+4. [Deploy to Vercel](#deploy-to-vercel)
+5. [Configuration and AI providers](#configuration-and-ai-providers)
 5. [Architecture](#architecture)
 6. [Workflow: from upload to revision plan](#workflow-from-upload-to-revision-plan)
 7. [How each stage works](#how-each-stage-works)
@@ -48,7 +49,7 @@ Upload ──► Topic map ──► Diagnostic quiz ──► Gap report ──
 | 6 | **Revision plan** | Splits the student's available days × hours by priority, interleaves topics across days, lists what to read, which concepts to fix and which past-paper questions to practise, and ends with a re-test. Rebuilt after every quiz, showing what changed. | Plan tab · `engine.make_plan`, `engine.plan_changes` |
 | 7 | **Explain a topic** | Answers questions **only** from the uploaded material with numbered citations, shown side by side with the retrieved evidence. Refuses questions the material doesn't cover. | Explain tab · `engine.explain` |
 | 8 | **Progress dashboard** | Overall and per-topic scores per attempt, plus the biggest changes. | Progress tab · `engine.progress` |
-| 9 | **Step-by-step flow** | The app always opens on Materials; each step unlocks only when the one before it is done. | `static/app.js` (`unlocked`, `go`) |
+| 9 | **Step-by-step flow** | The app always opens on Materials; each step unlocks only when the one before it is done. | `public/static/app.js` (`unlocked`, `go`) |
 | 10 | **Accounts** | Register / log in; every user's data is stored separately in SQLite. One-click demo account. | `app.py` |
 | 11 | **Works without AI** | With no API key, or when credits run out, the full loop still works using deterministic offline generators, and the sidebar says why the AI is off. | `llm.py`, `engine.offline_questions` |
 
@@ -103,6 +104,36 @@ Open **http://127.0.0.1:5000**.
 On first start the app creates `gapfinder.db` (SQLite) and the demo account with the sample Data Structures material. The app runs fully in **offline mode** until you add an AI key (next section).
 
 Dependencies (`requirements.txt`): `flask` (web server), `pypdf` (PDF text extraction), `anthropic` (only used if a Claude key is set). Retrieval (BM25) and all diagnosis logic are pure Python with no extra libraries.
+
+---
+
+## Deploy to Vercel
+
+The app deploys to Vercel as a Python (Flask) function, with the front end served from Vercel's CDN.
+
+**One-time setup (GitHub import):**
+
+1. Go to [vercel.com/new](https://vercel.com/new) and import `nithishjude/intellia`.
+2. **Root Directory:** click *Edit* and choose **`gapfinder`** (the repo root only holds the README). Framework preset: **Flask** (detected automatically).
+3. **Environment Variables:**
+
+   | Name | Value |
+   |---|---|
+   | `GROQ_API_KEY` | your Groq key (`gsk_…`) |
+   | `GAPFINDER_SECRET` | a long random string, e.g. the output of `python -c "import secrets; print(secrets.token_hex(32))"` |
+
+4. Click **Deploy**. Every later `git push` to `main` redeploys automatically.
+
+**How the online version differs from running locally:**
+
+| | Local (`python app.py`) | Vercel |
+|---|---|---|
+| Database | `gapfinder/gapfinder.db`, permanent | SQLite in `/tmp`, **temporary**: each new instance starts fresh with only the demo account |
+| Accounts / uploads / quiz history | Kept | May reset at any time; the app shows a notice |
+| Upload size | 25 MB | 4 MB per upload (Vercel's request limit is 4.5 MB) |
+| Static files | Served by Flask | Served by Vercel's CDN from `public/static` |
+
+Because each Vercel instance has its own temporary database, a login is tied to both the user id **and** the email. If a request lands on an instance where that account doesn't exist, the user is simply asked to log in again; a session can never open another person's data. For permanent storage, move `db.py` to a hosted database such as Neon Postgres or Turso.
 
 ---
 
@@ -177,7 +208,7 @@ GapFinder is a single Flask process serving a vanilla-JavaScript single-page app
 
 ```mermaid
 flowchart TB
-    subgraph Browser["Browser — static/ (vanilla JS, no build step)"]
+    subgraph Browser["Browser — public/static/ (vanilla JS, no build step)"]
         UI["index.html + app.js<br/>Materials · Topic map · Quiz · Gap report · Plan · Explain · Progress"]
         LP["landing.html"]
     end
@@ -213,7 +244,7 @@ flowchart TB
 | Generation | `llm.py` | **Yes** | Receives **only** retrieved passages. Writes questions, MCQ feedback, short-answer grades and topic explanations. Handles provider choice, model fallback and the offline status. |
 | Diagnosis | `engine.py` | No (calls `llm.py` when available) | Topic map, question allocation, validation of generated questions, marking, mastery, weak/medium/strong classification, priority, revision plan, explain-with-refusal, progress. |
 | Storage | `db.py` | No | SQLite schema and helpers. |
-| Front end | `static/` | No | Single-page UI: router, step locking, AI status chip, all views. |
+| Front end | `public/static/` | No | Single-page UI: router, step locking, AI status chip, all views. |
 
 ---
 
@@ -584,7 +615,9 @@ intellia/
     │   ├── cs_test_paper_2.txt           Unit test 2, 12 questions (demo)
     │   ├── syllabus.txt, notes_life_processes.txt, past_paper_2024/2025.txt   Class 10 Biology set
     │   └── hve_unit3_syllabus.txt        GE3791 Human Values & Ethics, Unit III syllabus
-    ├── static/
+    ├── vercel.json               Vercel rewrites: / → landing page, /app → app shell
+    ├── .vercelignore             Keeps .env, the database and docs out of Vercel uploads
+    ├── public/static/            Front end (served at /static/… — by Vercel's CDN online, by Flask locally)
     │   ├── index.html            App shell (login + sidebar + main)
     │   ├── app.js                Single-page app: router, step locking, views, AI chip
     │   ├── style.css             App styles (light/dark, responsive)

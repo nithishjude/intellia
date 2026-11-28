@@ -2,7 +2,10 @@ import json
 import os
 import sqlite3
 
-DB_PATH = os.environ.get("GAPFINDER_DB", os.path.join(os.path.dirname(__file__), "gapfinder.db"))
+# On Vercel only /tmp is writable, and it is temporary: each new instance starts empty
+# (app.py re-creates the demo account). Locally the database sits next to the code.
+_default = "/tmp/gapfinder.db" if os.environ.get("VERCEL") else os.path.join(os.path.dirname(__file__), "gapfinder.db")
+DB_PATH = os.environ.get("GAPFINDER_DB", _default)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, email TEXT UNIQUE, name TEXT, pw_hash TEXT);

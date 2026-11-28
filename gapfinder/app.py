@@ -34,20 +34,40 @@ import llm
 import rag
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-app = Flask(__name__, static_folder=os.path.join(HERE, "static"), static_url_path="/static")
-app.secret_key = os.environ.get("GAPFINDER_SECRET", "dev-secret-change-me")
-app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+# public/static is served by Vercel's CDN at /static/...; locally Flask serves the same folder.
+app = Flask(__name__, static_folder=os.path.join(HERE, "public", "static"), static_url_path="/static")
+_secret = os.environ.get("GAPFINDER_SECRET")
+if not _secret and ON_VERCEL:
+    # never sign sessions with a public default online; without a configured secret each
+    # instance gets a random one (users may have to log in again when Vercel switches instance)
+    _secret = os.urandom(32).hex()
+    print("WARNING: GAPFINDER_SECRET is not set; using a random per-instance session secret")
+app.secret_key = _secret or "dev-secret-change-me"
+# Vercel rejects request bodies over 4.5 MB before they reach Flask
+app.config["MAX_CONTENT_LENGTH"] = (4 if ON_VERCEL else 25) * 1024 * 1024
 
 DEMO_EMAIL, DEMO_PASSWORD = "demo@gapfinder.ai", "demo123"
 DOC_TYPES = ("syllabus", "notes", "textbook", "past_paper")
 
 
+def _login(user_id, email):
+    session["uid"], session["email"] = user_id, email
+
+
 def login_required(fn):
     @wraps(fn)
     def wrapper(*a, **kw):
-        if "uid" not in session:
+        uid, email = session.get("uid"), session.get("email")
+        if uid is None or not email:
             return jsonify(error="Please log in"), 401
-        return fn(session["uid"], *a, **kw)
+        # On Vercel every instance has its own temporary database, so the same id can belong to a
+        # different person elsewhere. Only accept the session if id and email match here.
+        with db.connect() as con:
+            if not db.row(con, "SELECT 1 FROM users WHERE id=? AND email=?", uid, email):
+                session.clear()
+                return jsonify(error="Your session expired, please log in again"), 401
+        return fn(uid, *a, **kw)
     return wrapper
 
 
@@ -94,7 +114,7 @@ def demo_login():
     with db.connect() as con:
         u = db.row(con, "SELECT id FROM users WHERE email=?", DEMO_EMAIL)
     if u:
-        session["uid"] = u["id"]
+        _login(u["id"], DEMO_EMAIL)
     view = request.args.get("view", "")
     return redirect("/app" + (f"#{view}" if view.isalnum() else ""))
 
@@ -113,7 +133,7 @@ def login():
         u = db.row(con, "SELECT * FROM users WHERE email=?", (d.get("email") or "").strip().lower())
     if not u or not check_password_hash(u["pw_hash"], d.get("password") or ""):
         return jsonify(error="Wrong email or password"), 401
-    session["uid"] = u["id"]
+    _login(u["id"], u["email"])
     return jsonify(user={"id": u["id"], "name": u["name"], "email": u["email"]})
 
 
@@ -130,7 +150,7 @@ def register():
                           (email, d.get("name") or email.split("@")[0], generate_password_hash(d["password"]))).lastrowid
         if d.get("load_sample"):
             seed_material(con, uid)
-    session["uid"] = uid
+    _login(uid, email)
     return jsonify(user={"id": uid, "name": d.get("name") or email.split("@")[0], "email": email})
 
 
@@ -148,7 +168,8 @@ def me(uid):
     if not u:
         session.clear()
         return jsonify(error="Please log in"), 401
-    return jsonify(user=u, ai=llm.status())
+    return jsonify(user=u, ai=llm.status(), upload_mb=app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024),
+                   temporary_storage=ON_VERCEL)
 
 
 @app.get("/api/ai-status")
@@ -307,6 +328,11 @@ def progress(uid):
     with db.connect() as con:
         return jsonify(engine.progress(con, uid))
 
+
+if ON_VERCEL:
+    # serverless: there is no __main__; each new instance starts with an empty /tmp database,
+    # so create the tables and the demo account as soon as the module loads
+    ensure_demo()
 
 if __name__ == "__main__":
     ensure_demo()
